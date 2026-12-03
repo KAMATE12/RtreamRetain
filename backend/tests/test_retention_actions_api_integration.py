@@ -624,3 +624,176 @@ def test_status_update_is_rolled_back_after_database_error(
     assert listed.status_code == 200
     assert listed.json() == {"actions": [original]}
     assert customer_snapshot(engine) == before_customers
+
+
+def test_csv_to_persisted_action_workflow(
+    action_engine, monkeypatch, tmp_path, capsys
+):
+    """Connect CSV import, analysis and action persistence in isolated SQL."""
+    import csv
+    import app.csv_import as importer
+    from app.synthetic_data import FIELDNAMES
+
+    # EN: Use the existing isolated schema for both CLI and API operations.
+    # FR: Utiliser le schema isole existant pour la commande et l'API.
+    monkeypatch.setattr(importer, "get_engine", lambda: action_engine)
+
+    rows = [
+        {
+            "customer_id": f"C{number:06d}",
+            "observation_month": month,
+            "plan": plan,
+            "tenure_months": "2",
+            "viewing_hours": hours,
+            "payment_failures": "0",
+            "support_requests": "0",
+            "cancelled_in_month": cancelled,
+        }
+        for number, month, plan, hours, cancelled in [
+            (1, "2026-09-01", "Basic", "10", "false"),
+            (2, "2026-09-01", "Basic", "20", "false"),
+            (3, "2026-09-01", "Premium", "30", "true"),
+            (4, "2026-09-01", "Premium", "40", "false"),
+            (5, "2026-08-01", "Standard", "5", "false"),
+        ]
+    ]
+    csv_path = tmp_path / "workflow.csv"
+    with csv_path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDNAMES)
+        writer.writeheader()
+        writer.writerows(rows)
+    original_bytes = csv_path.read_bytes()
+
+    assert importer.main([str(csv_path)]) == 0
+    output = capsys.readouterr().out
+    assert "Inserted observations: 5" in output
+    assert "Unchanged observations: 0" in output
+    baseline = customer_snapshot(action_engine)
+    assert len(baseline[0]) == 5
+    assert len(baseline[1]) == 5
+
+    def get_json(client, path, params=None):
+        response = client.get(path, params=params)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    def check_summary(client, month, expected, plan=None):
+        params = {"observation_month": month}
+        if plan is not None:
+            params["plan"] = plan
+        body = get_json(client, "/api/indicators", params)
+        assert body["observation_month"] == month
+        for key, value in zip(
+            (
+                "cohort_size",
+                "cancellation_count",
+                "cancellation_rate",
+                "average_viewing_hours",
+            ),
+            expected,
+        ):
+            assert body[key] == value, (key, body)
+        return body
+
+    with TestClient(api.app) as client:
+        assert get_json(client, "/api/observation-months") == {
+            "observation_months": ["2026-09-01", "2026-08-01"]
+        }
+        assert get_json(client, "/api/retention-actions") == {"actions": []}
+
+        # EN: September is 1/4; Premium is 1/2. August must not be included.
+        # FR: Septembre vaut 1/4 ; Premium vaut 1/2. Aout reste distinct.
+        check_summary(client, "2026-09-01", (4, 1, 25.0, 25.0))
+        params = {"observation_month": "2026-09-01"}
+        comparison = get_json(client, "/api/plan-comparisons", params)
+        assert {
+            item["plan"]: (
+                item["cohort_size"],
+                item["cancellation_count"],
+                item["cancellation_rate"],
+            )
+            for item in comparison["comparisons"]
+        } == {"Basic": (2, 0, 0.0), "Premium": (2, 1, 50.0)}
+
+        check_summary(
+            client, "2026-09-01", (2, 1, 50.0, 35.0), "Premium"
+        )
+        filtered = {**params, "plan": "Premium"}
+        comparison = get_json(client, "/api/plan-comparisons", filtered)
+        assert len(comparison["comparisons"]) == 1
+        group = comparison["comparisons"][0]
+        assert (
+            group["plan"], group["cohort_size"],
+            group["cancellation_count"], group["cancellation_rate"]
+        ) == ("Premium", 2, 1, 50.0)
+
+        suggestions = get_json(
+            client, "/api/retention-suggestions", filtered
+        )
+        assert suggestions["reference"] == {
+            "scope": "all_plans",
+            "cohort_size": 4,
+            "cancellation_count": 1,
+            "cancellation_rate": 25.0,
+        }
+        assert len(suggestions["suggestions"]) == 1
+        suggestion = suggestions["suggestions"][0]
+        assert suggestion["plan"] == "Premium"
+        assert suggestion["rule_id"] == "PLAN_RATE_ABOVE_OVERALL"
+        assert suggestion["rule_version"] == 1
+        assert suggestion["cancellation_rate"] == 50.0
+        assert suggestion["rationale"].strip()
+
+        # EN: Build the reviewed request from the actual API suggestion.
+        # FR: Construire la demande a partir de la suggestion reelle de l'API.
+        payload = {
+            "observation_month": "2026-09-01",
+            **{
+                field: suggestion[field]
+                for field in (
+                    "plan", "proposed_action", "rationale",
+                    "rule_id", "rule_version",
+                )
+            },
+        }
+        created = client.post("/api/retention-actions", json=payload)
+        assert created.status_code == 201, created.text
+        saved = created.json()
+        assert saved["status"] == "Proposed"
+        for field, value in payload.items():
+            assert saved[field] == value
+
+        status_url = f"/api/retention-actions/{saved['id']}/status"
+        updated = client.patch(status_url, json={"status": "In Progress"})
+        assert updated.status_code == 200, updated.text
+        confirmed = updated.json()
+        assert confirmed == {**saved, "status": "In Progress"}
+
+    # EN: Reconnect and retrieve the committed action with a new API client.
+    # FR: Reconnecter et relire l'action validee avec un nouveau client API.
+    action_engine.dispose()
+    with TestClient(api.app) as client:
+        assert get_json(client, "/api/retention-actions") == {
+            "actions": [confirmed]
+        }
+        check_summary(client, "2026-08-01", (1, 0, 0.0, 5.0))
+        august = get_json(
+            client,
+            "/api/retention-suggestions",
+            {"observation_month": "2026-08-01"},
+        )
+        assert august["suggestions"] == []
+        check_summary(client, "2026-09-01", (4, 1, 25.0, 25.0))
+
+        # EN: An identical reimport must preserve observations and the action.
+        # FR: Un reimport identique doit conserver observations et action.
+        assert importer.main([str(csv_path)]) == 0
+        output = capsys.readouterr().out
+        assert "Inserted observations: 0" in output
+        assert "Unchanged observations: 5" in output
+        assert get_json(client, "/api/retention-actions") == {
+            "actions": [confirmed]
+        }
+
+    assert customer_snapshot(action_engine) == baseline
+    assert csv_path.read_bytes() == original_bytes
