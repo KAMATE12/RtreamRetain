@@ -1,7 +1,11 @@
 # Product backlog
 
 Project: StreamRetain
-Planning update: November 15, 2026
+
+Status review: December 4, 2026.
+
+This backlog distinguishes implemented functionality, historical planning
+commitments and remaining delivery work. Estimates are not actual effort.
 
 ## Product goal
 
@@ -18,36 +22,48 @@ streaming-platform scenario. It is not an official IVI product.
 
 A retention manager at a fictional streaming platform.
 
-The manager uses StreamRetain to inspect customer information and
-organise follow-up actions. Subscribers are the subjects of the
-analysis, not the primary users of this application.
+The manager inspects observations and organises follow-up actions.
+Subscribers are the subjects of the analysis, not the primary users
+of the application.
 
 ### Problem
 
-The manager has subscription and activity records but struggles to
-identify which customer groups cancel more frequently and organise
-the actions to investigate next.
+The manager needs to compare cancellation patterns across customer
+groups and maintain a clear record of proposed investigations.
 
-Reviewing individual records alone makes it difficult to compare
-groups and maintain a clear record of proposed follow-up actions.
+Reviewing individual records alone makes it difficult to compare groups
+and organise follow-up work.
 
 ### Proposed value
 
-StreamRetain brings indicators, segment comparisons and action
-tracking into one workflow.
+StreamRetain brings indicators, subscription-plan comparisons and
+action tracking into one workflow.
 
 The expected benefit is clearer investigation and better-organised
-follow-up. A reduction in real customer cancellations is not an
-established result of this project.
+follow-up. Reduced real customer cancellations are not an established
+result of the project.
 
 ### Assumptions
 
-This user profile and problem statement are hypotheses for an
-educational project. They are not findings from interviews with
-IVI employees.
+The user profile and problem statement are educational hypotheses.
+They are not findings from interviews with IVI employees.
 
-All customer records are synthetic. Patterns in generated data do
-not establish the real causes of customer cancellations at IVI.
+All customer observations are synthetic. Generated patterns do not
+establish actual cancellation causes or retention effectiveness at IVI.
+
+## Current delivery summary
+
+| Area | Delivered scope | Remaining work |
+| --- | --- | --- |
+| Data import | Synthetic generation, validation and transactional CLI import | Angular CSV upload is an unimplemented enhancement |
+| Dashboard | Monthly indicators, month and plan selection, interface states | Final documentation review |
+| Comparisons | Subscription-plan comparisons with counts and rates | Activity-based filtering and comparisons remain incomplete |
+| Suggestions and actions | Transparent suggestions, reviewed action creation, listing and status updates | No reopening, saved-text editing, deletion or automatic intervention |
+| Verification and delivery | Integrated verification, fresh setup and PostgreSQL-enabled CI | Final documentation, reading, demonstration, reflection and delivery revision review |
+
+The entire originally planned MVP is not claimed complete.
+E3 remains incomplete because activity-based filtering and comparisons
+have not been delivered.
 
 ## MVP features
 
@@ -56,102 +72,112 @@ not establish the real causes of customer cancellations at IVI.
 Import synthetic customer-month records from CSV, validate their
 structure and values, and store valid records in PostgreSQL.
 
-Expected behaviour:
+Delivered behaviour:
 
-- Valid records can be imported.
-- Invalid records produce understandable validation messages.
+- Valid records can be imported through the CLI.
+- Invalid records produce validation messages.
 - Repeated identical imports do not create duplicate observations.
-- Conflicting observations reject the import according to the
-  documented rules.
-- Importing a historical observation month does not mix that
-  month's records with another month's calculations.
+- Conflicting observations reject the transaction.
+- Historical observations remain associated with their own month.
+- August and September were verified through the integrated workflow.
 
-Delivered interface: command-line import.
+Historical-month verification was completed during Sprint 4.
+A separate fresh-database import was verified during Sprint 5.
 
-Historical import and selection between two stored months will
-receive an additional integrated check during Sprint 4.
-
-CSV upload through Angular is a separate usability enhancement
-that has not yet been implemented or committed to a sprint.
+CSV upload through Angular remains an unimplemented usability enhancement.
 
 Main epic:
 [E2 Synthetic customer data](https://github.com/KAMATE12/RtreamRetain/issues/10).
 
+Evidence:
+- [Historical-month verification](historical-month-verification.md)
+- [Fresh setup verification](fresh-setup-verification.md)
+- [Current import instructions](setup.md)
+
 ### F2 — Customer dashboard
 
 Display cohort sizes, cancellation-request counts, cancellation-request
-rates and clearly labelled activity indicators for a selected
-observation month.
+rates and average viewing hours for a selected observation month.
 
-Expected behaviour:
+Delivered behaviour:
 
-- Calculations match controlled test datasets.
-- The monthly cohort represents customers active at the beginning
-  of the observation month.
-- Customers joining during the month are excluded from that
-  month's starting cohort.
-- Customers requesting cancellation during the month remain
-  in the starting cohort and its denominator.
-- A zero denominator produces an unavailable rate displayed
-  as No data.
-- Loading, empty-data and error states are understandable.
+- Calculations are checked against controlled datasets.
+- Users select a month and subscription-plan scope.
+- Loading, empty-data and error states are distinguished.
+- An empty cohort produces an unavailable rate displayed as No data.
+- A nonempty cohort with no cancellation requests has a rate of 0%.
 
-Current implementation assumes that imported observations represent
-the beginning-of-month cohort. This is a modelling assumption;
-it is not evidence of independently verified real subscription history.
+Imported observations are assumed to represent customers active at
+the beginning of the month.
+
+Customers joining during the month are outside that starting cohort.
+Customers requesting cancellation during the month remain in its
+denominator.
+
+These are modelling assumptions, not independently verified real
+subscription histories.
 
 Main epic:
 [E3 Customer analysis dashboard](https://github.com/KAMATE12/RtreamRetain/issues/11).
 
 ### F3 — Segment comparisons
 
-Filter and compare customer groups by subscription plan and activity
-using documented grouping rules.
+Original requirement: filter and compare groups by subscription plan
+and activity using documented grouping rules.
 
-Expected behaviour:
-
-- Filters update indicators and comparisons for the selected scope.
-- Comparisons show rates and the counts used to calculate them.
-- The overall rate uses combined counts.
-- Observed associations are presented as investigation leads,
-  not proof of causation.
-
-Delivered in Sprint 3:
+Delivered during Sprint 3:
 
 - Observation-month and subscription-plan selection.
 - Subscription-plan comparisons.
+- Counts and denominators displayed alongside rates.
+- Overall rates calculated from combined counts.
 - Coordinated loading and display of summary and comparisons.
+- Interpretation limits explaining that association is not causation.
 
 Remaining requirement:
 
-- Activity-based filtering and comparisons using documented rules.
+- Define activity-grouping rules.
+- Implement and test activity-based filtering and comparisons.
+- Preserve clear denominators and interpretation limits.
 
-Using the same filters and displaying responses together does not
-guarantee that separate database reads share one transactional snapshot.
+This requirement remains visible under E3 and is outside the committed
+20-hour Sprint 5 delivery plan. Its exclusion from that plan does not
+make it complete or optional within the original MVP scope.
+
+Separate database reads do not guarantee a shared transactional snapshot
+during a concurrent import.
 
 Main epic:
 [E3 Customer analysis dashboard](https://github.com/KAMATE12/RtreamRetain/issues/11).
 
 ### F4 — Retention suggestions and action tracking
 
-Present suggestions based on documented rules and allow the manager
-to record proposed actions, their rationale and their status.
+Delivered during Sprint 4:
 
-Expected behaviour:
-
-- Suggestions identify their rule, selected scope and rationale.
-- The manager reviews a suggestion before recording an action.
-- Saved actions retain their observation month and plan scope.
-- Saved actions and status updates persist.
+- Suggestions identify their rule, version, scope and rationale.
+- The manager reviews a suggestion before explicitly saving an action.
+- Saved actions retain their original month, plan and rule context.
 - New actions start as Proposed.
-- Available statuses are Proposed, In Progress, Completed and Dismissed.
-- Invalid input and failed saves produce understandable messages.
-- Completing an action does not imply proven retention effectiveness.
+- Saved actions and status updates persist.
+- Invalid input and unsuccessful requests produce feedback.
+- Saved actions remain independent of current dashboard filters.
 
-Planned implementation: Sprint 4.
+Allowed transitions:
+
+| Current status | Permitted next statuses |
+| --- | --- |
+| Proposed | In Progress, Dismissed |
+| In Progress | Completed, Dismissed |
+| Completed | None |
+| Dismissed | None |
+
+Completed records finished follow-up work. It does not establish
+improved customer retention.
 
 Main epic:
 [E4 Retention action workflow](https://github.com/KAMATE12/RtreamRetain/issues/12).
+
+E4 was reviewed and closed after Sprint 4 delivery.
 
 ## Priority order and rationale
 
@@ -162,15 +188,13 @@ Main epic:
 P1 does not mean optional.
 
 E1 establishes the product scope and technical foundation.
-E2 provides validated data.
-E3 makes that data understandable.
+E2 provides validated observations.
+E3 makes those observations understandable.
 E4 organises proposed follow-up actions.
 E5 strengthens verification and prepares final delivery.
 
 Testing and documentation continue throughout development.
-
-Sprint allocations are planning decisions and may be revised using
-actual progress and available capacity. Record scope changes explicitly.
+Scope changes must remain explicit.
 
 ## Epics and task breakdown
 
@@ -184,13 +208,13 @@ Delivered during Sprint 1.
 
 Tasks:
 
-- [S1-01 — Public repository and sprint board](https://github.com/KAMATE12/RtreamRetain/issues/1)
-- [S1-02 — Target user and prioritised backlog](https://github.com/KAMATE12/RtreamRetain/issues/2)
-- [S1-03 — Local development environment](https://github.com/KAMATE12/RtreamRetain/issues/3)
+- [S1-01 — Repository and board](https://github.com/KAMATE12/RtreamRetain/issues/1)
+- [S1-02 — Target user and backlog](https://github.com/KAMATE12/RtreamRetain/issues/2)
+- [S1-03 — Development environment](https://github.com/KAMATE12/RtreamRetain/issues/3)
 - [S1-04 — FastAPI skeleton](https://github.com/KAMATE12/RtreamRetain/issues/4)
-- [S1-05 — Angular page and API connection](https://github.com/KAMATE12/RtreamRetain/issues/5)
-- [S1-06 — PostgreSQL connection and data model](https://github.com/KAMATE12/RtreamRetain/issues/6)
-- [S1-07 — Setup documentation and integrated verification](https://github.com/KAMATE12/RtreamRetain/issues/7)
+- [S1-05 — Angular and API connection](https://github.com/KAMATE12/RtreamRetain/issues/5)
+- [S1-06 — PostgreSQL and data model](https://github.com/KAMATE12/RtreamRetain/issues/6)
+- [S1-07 — Setup and integrated verification](https://github.com/KAMATE12/RtreamRetain/issues/7)
 - [S1-08 — Reading and sprint review](https://github.com/KAMATE12/RtreamRetain/issues/8)
 
 ### E2 — Synthetic customer data
@@ -203,19 +227,17 @@ Implementation delivered during Sprint 2.
 
 Tasks:
 
-- [E2-01 — Reproducible synthetic data generator](https://github.com/KAMATE12/RtreamRetain/issues/14)
+- [E2-01 — Synthetic generator](https://github.com/KAMATE12/RtreamRetain/issues/14)
 - [E2-02 — CSV validation](https://github.com/KAMATE12/RtreamRetain/issues/15)
-- [E2-03 — PostgreSQL import and duplicate handling](https://github.com/KAMATE12/RtreamRetain/issues/16)
+- [E2-03 — PostgreSQL import](https://github.com/KAMATE12/RtreamRetain/issues/16)
+- [S2-04 — Reading and delivery](https://github.com/KAMATE12/RtreamRetain/issues/17)
 
-The command-line importer validates the complete file before writing.
+The importer validates the complete file before writing.
 Identical observations remain unchanged.
 Conflicting observations reject the import.
 
-Sprint-level reading and delivery:
-[S2-04](https://github.com/KAMATE12/RtreamRetain/issues/17).
-
-Any remaining Sprint 2 distribution follow-up is tracked separately
-and must not be confused with Sprint 4 implementation.
+The additional Sprint 2 GitHub Release distribution follow-up remains
+separate from Sprint 5 implementation and verification.
 
 ### E3 — Customer analysis dashboard
 
@@ -224,32 +246,19 @@ Epic:
 
 Priority: P0.
 Core dashboard delivered during Sprint 3.
-Epic remains open for deferred activity-based filtering.
-
-Dependency: validated synthetic data from E2.
+Epic remains open for activity-based filtering and comparisons.
 
 Completed task issues:
 
-- [E3-01 — Monthly indicators and read-only API](https://github.com/KAMATE12/RtreamRetain/issues/18)
-- [E3-02 — Angular indicators and interface states](https://github.com/KAMATE12/RtreamRetain/issues/19)
-- [E3-03 — Observation-month and subscription-plan filters](https://github.com/KAMATE12/RtreamRetain/issues/20)
-- [E3-04 — Subscription-plan comparisons](https://github.com/KAMATE12/RtreamRetain/issues/21)
+- [E3-01 — Monthly indicators and API](https://github.com/KAMATE12/RtreamRetain/issues/18)
+- [E3-02 — Angular indicators and states](https://github.com/KAMATE12/RtreamRetain/issues/19)
+- [E3-03 — Month and plan filters](https://github.com/KAMATE12/RtreamRetain/issues/20)
+- [E3-04 — Plan comparisons](https://github.com/KAMATE12/RtreamRetain/issues/21)
+- [S3-05 — Reading and delivery](https://github.com/KAMATE12/RtreamRetain/issues/22)
 
-The completed E3-03 scope includes month and plan filters.
-It does not include activity filtering.
+Completed E3-03 work includes month and plan filters, not activity filters.
 
-Remaining work:
-
-- Define activity-grouping rules.
-- Implement and test activity-based filtering and comparisons.
-- Keep denominators and interpretation limitations visible.
-
-This remaining requirement is outside the Sprint 4 commitment.
-Review and estimate it during planning of the remaining delivery.
-Do not close E3 or silently remove the requirement.
-
-Sprint-level reading and delivery:
-[S3-05](https://github.com/KAMATE12/RtreamRetain/issues/22).
+Do not close E3 or describe its remaining requirement as delivered.
 
 ### E4 — Retention action workflow
 
@@ -257,32 +266,31 @@ Epic:
 [#12](https://github.com/KAMATE12/RtreamRetain/issues/12)
 
 Priority: P1.
-Planned delivery: Sprint 4 — November 16–29, 2026.
+Delivered during Sprint 4, November 16–29, 2026.
+Epic closed after acceptance review.
 
-The earlier tentative Sprint 3 allocation was revised after
-delivery of the dashboard foundations.
-
-Value: turn observations into documented follow-up proposals.
+The earlier tentative Sprint 3 allocation was revised after delivery
+of the dashboard foundations.
 
 Dependencies:
-
 - Validated data from E2.
-- Monthly indicators and subscription-plan analysis from E3.
+- Indicators and subscription-plan comparisons from E3.
 
-Planned tasks:
+Completed Sprint 4 tasks:
 
-- E4-01 — Define, implement and test transparent suggestion rules.
-- E4-02 — Create and list proposed retention actions.
-- E4-03 — Update action statuses and verify persistence.
+- [E4-01 — Transparent suggestion rules](https://github.com/KAMATE12/RtreamRetain/issues/23)
+- [E4-02 — Action creation and listing](https://github.com/KAMATE12/RtreamRetain/issues/24)
+- [E4-03 — Status updates and persistence](https://github.com/KAMATE12/RtreamRetain/issues/25)
+- [S4-04 — Interface improvements](https://github.com/KAMATE12/RtreamRetain/issues/26)
+- [S4-05 — Historical-month verification](https://github.com/KAMATE12/RtreamRetain/issues/27)
+- [S4-06 — Reading and sprint delivery](https://github.com/KAMATE12/RtreamRetain/issues/28)
 
-Estimated implementation effort:
-
-- E4-01: 4 hours.
-- E4-02: 7 hours.
-- E4-03: 4 hours.
-
-These estimates include task-level tests and documentation.
-Implementation issue links are listed in the Sprint 4 task issues section.
+Evidence:
+- [Sprint 4 review](sprint-4-report.md)
+- [Suggestion rules](retention-suggestion-rules.md)
+- [Retention actions](retention-actions.md)
+- [UI verification](sprint-4-ui-verification.md)
+- [Historical-month verification](historical-month-verification.md)
 
 ### E5 — Delivery and final review
 
@@ -290,73 +298,123 @@ Epic:
 [#13](https://github.com/KAMATE12/RtreamRetain/issues/13)
 
 Priority: P1.
-Planned delivery: Sprints 4–5, subject to capacity review.
+Current delivery focus: Sprint 5.
+Epic remains open.
 
-Value: make the project reproducible, verify its main workflow
-and explain its results.
+Dependencies: implemented foundations and workflows from E1–E4.
+The remaining E3 activity requirement is explicitly excluded from the
+Sprint 5 commitment and remains unfinished.
 
-Dependencies: builds on E1–E4.
+| Task | Estimate | Status at this review |
+| --- | --- | --- |
+| [E5-01 — Integrated workflow and failures](https://github.com/KAMATE12/RtreamRetain/issues/29) | 4 hours | Completed and closed |
+| [E5-02 — Fresh setup and CI](https://github.com/KAMATE12/RtreamRetain/issues/30) | 5 hours | Technical verification and setup documentation complete; final delivery-commit check pending |
+| [E5-03 — Delivery documentation](https://github.com/KAMATE12/RtreamRetain/issues/31) | 3 hours | Documentation work underway |
+| [E5-04 — Reading, final demo and reflection](https://github.com/KAMATE12/RtreamRetain/issues/32) | 5 hours | Remaining delivery work |
 
-Planned tasks:
+E5-01 includes automated integration verification and manual browser
+failure/recovery checks. It does not establish an automated browser
+end-to-end suite.
 
-- E5-01 — Expand integration and browser scenario tests.
-- E5-02 — Verify fresh local setup and improve continuous integration.
-- E5-03 — Update documentation, screenshots, definitions and limitations.
-- E5-04 — Record the final demo and write the one-page Agile reflection.
+E5-02 verified a separate local checkout and database, imports, action
+persistence and restart behaviour. PostgreSQL integration tests are now
+enabled in GitHub Actions.
 
-Existing task-level tests do not automatically complete these
-final-delivery tasks.
+The final delivery revision has not yet been selected.
+Its configured checks must pass before the remaining E5-02 acceptance
+item is marked complete.
 
-## Sprint 4 commitment
+E5-03 covers current documentation, definitions, screenshots, links and
+clear limitations. Existing unrelated local changes must be preserved.
+
+E5-04 includes actual reading notes, the final English demonstration,
+the one-page Agile reflection and required submission evidence.
+
+Existing task-level tests do not automatically complete final delivery.
+
+## Historical Sprint 4 commitment
 
 Sprint dates: November 16–29, 2026.
-Confirmed capacity: 26 hours.
+Planned capacity: 26 hours.
 
-| Task | Estimated effort |
-|---|---:|
+| Task | Original estimate |
+| --- | --- |
 | E4-01 — Transparent suggestion rules | 4 hours |
 | E4-02 — Action creation and listing | 7 hours |
 | E4-03 — Status updates and persistence | 4 hours |
 | S4-04 — Interface improvements | 4 hours |
-| S4-05 — Historical import and multiple-month verification | 1 hour |
-| S4-06 — Reading, integrated verification and sprint delivery | 3 hours |
+| S4-05 — Historical-month verification | 1 hour |
+| S4-06 — Reading and sprint delivery | 3 hours |
 | Contingency | 3 hours |
-| Total | 26 hours |
+| Total capacity | 26 hours |
 
-S4-04 improves layout, readability and the presentation of indicators,
-suggestions and actions.
+These are historical planning estimates, not recorded actual effort.
 
-S4-05 checks the existing command-line import workflow and the
-dashboard using an additional historical observation month.
-Its estimate covers verification; substantial defects require replanning.
+S4-04 covered layout, readability and presentation.
+S4-05 covered historical import and multiple-month verification.
+S4-06 covered sprint-level learning and delivery.
 
-S4-06 covers sprint-level learning and delivery.
-Confirm the assigned reading against the course schedule.
+Actual outcomes and evidence are recorded in the
+[Sprint 4 report](sprint-4-report.md).
+The [Sprint 4 plan](sprint-4-plan.md) preserves the planning context.
 
-See the [Sprint 4 plan](sprint-4-plan.md) for detailed acceptance criteria.
+## Sprint 5 commitment
+
+Sprint dates: November 30–December 13, 2026.
+Planned capacity: 20 hours.
+
+| Allocation | Estimate |
+| --- | --- |
+| E5-01 | 4 hours |
+| E5-02 | 5 hours |
+| E5-03 | 3 hours |
+| E5-04 | 5 hours |
+| Contingency | 3 hours |
+| Total capacity | 20 hours |
+
+The 17 task hours and 3-hour buffer are estimates.
+They must not be reported as actual time spent without a supporting log.
+
+Priorities:
+
+1. Verify the integrated workflow and important failures.
+2. Verify a fresh setup and improve CI.
+3. Finalize documentation and representative screenshots.
+4. Record actual reading and project applications.
+5. Produce the final demonstration and one-page reflection.
+6. Select the delivery revision and check its configured CI.
+7. Submit the required materials and record evidence.
+
+The final demonstration targets 3–5 minutes unless the instructor
+explicitly accepts another duration for Sprint 5.
+Earlier sprint exceptions are not automatically reused.
+
+The student currently has no access to the complete assigned book.
+Legally accessible excerpts may support reading, with exact sections
+and actual dates recorded. Do not claim full-book reading.
+Clarify the expected scope with the instructor if needed.
+
+See the [Sprint 5 plan](sprint-5-plan.md).
 
 ## Additional usability backlog
 
 ### CSV upload through Angular
 
 Status: proposed enhancement; not implemented.
-Priority relative to other remaining work: to be decided.
+Outside the current 20-hour Sprint 5 commitment.
 
-Possible scope:
+Possible future scope:
 
 - Select a CSV file in the interface.
 - Submit it through a documented API.
-- Reuse existing validation and transactional import rules.
+- Reuse validation and transactional import rules.
 - Display validation errors and import results.
-- Refresh available observation months after successful import.
-- Test file limits, failed requests and repeated submissions.
+- Refresh available months after successful import.
+- Test file limits, failures and repeated submissions.
 
-Estimate this work before committing it to a sprint.
-Review it during Sprint 5 planning alongside remaining MVP
-requirements and final-delivery work.
+Estimate and prioritise this work before committing it to a sprint.
 
-The existing command-line importer remains the delivered import path.
-The Angular upload is not yet a Sprint 5 delivery commitment.
+The existing CLI remains the delivered import interface.
 
 ## Tracking rules
 
@@ -369,63 +427,68 @@ Sprint dates:
 - Sprint 2: October 19–November 1, 2026.
 - Sprint 3: November 2–15, 2026.
 - Sprint 4: November 16–29, 2026.
+- Sprint 5: November 30–December 13, 2026.
 
 Rules:
 
-- Epic issues group work; they are not additional implementation tasks.
+- Epic issues group work; they are not extra implementation tasks.
 - Keep the Sprint field empty on epic summary issues.
 - Assign the relevant sprint to task issues.
 - Planning identifiers such as E4-01 are not GitHub issue numbers.
-- Create separate issues when refining committed work.
 - Add actual task links after issue creation.
-- Do not double-count work across implementation and delivery tasks.
+- Do not double-count implementation and delivery work.
+- Keep one main implementation or verification task active at a time.
+- Make waiting acceptance items explicit when moving to another task.
 - Close tasks only after reviewing their acceptance evidence.
-- Close an epic only when all required work is complete.
-- Creating a plan or issue does not mean the feature is implemented.
-- Record actual work and scope changes rather than rewriting history.
+- Close an epic only when all required acceptance criteria are met.
+- Preserve historical results and distinguish them from new executions.
+- Creating an issue or plan does not establish implementation.
+- Estimates and capacity are not actual effort.
+- Document AI assistance accurately where used.
 
 ## Scope boundaries
 
-The MVP includes data import, a dashboard, segment comparisons,
-and rule-based retention suggestions with action tracking.
+The original MVP scope includes data import, a dashboard, segment
+comparisons and rule-based suggestions with action tracking.
 
-Excluded:
+The delivered subset is described above. Remaining activity-based
+filtering and comparisons prevent a claim that the entire original
+MVP is complete.
 
-- Access to real IVI customer data or internal systems.
+Excluded activities:
+
+- Access to real IVI data or internal systems.
 - Video streaming.
 - Payment processing or subscription changes.
 - Automated customer messaging.
 - Distributed Big Data infrastructure.
 - A mandatory machine-learning prediction model.
 
-Machine learning remains an optional future learning extension
-after the MVP.
+Machine learning remains an optional future learning extension.
 
-Public application hosting is not assumed complete.
+Public application hosting is not delivered.
 A downloadable demonstration video is not a hosted application.
 
-Delivery documentation must explain how the application can
-actually be accessed.
+Delivery documentation must explain local access, prerequisites,
+startup, tests and shutdown.
+
+Closing E5 does not automatically close E3 or establish real-world
+retention effectiveness.
 
 ## References
 
-- [Data design and cancellation definition](data-design.md)
+- [Data definitions](data-design.md)
+- [Setup instructions](setup.md)
 - [Sprint 1 plan](sprint-1-plan.md)
 - [Sprint 2 plan](sprint-2-plan.md)
 - [Sprint 3 plan](sprint-3-plan.md)
 - [Sprint 3 report](sprint-3-report.md)
 - [Sprint 4 plan](sprint-4-plan.md)
+- [Sprint 4 report](sprint-4-report.md)
+- [Sprint 5 plan](sprint-5-plan.md)
 - [Dashboard documentation](monthly-indicators-dashboard.md)
-- [PostgreSQL import](postgresql-import.md)
-
-## Sprint 4 task issues
-
-- [E4-01 — Transparent suggestion rules](https://github.com/KAMATE12/RtreamRetain/issues/23)
-- [E4-02 — Action creation and listing](https://github.com/KAMATE12/RtreamRetain/issues/24)
-- [E4-03 — Status updates and persistence](https://github.com/KAMATE12/RtreamRetain/issues/25)
-- [S4-04 — Interface improvements](https://github.com/KAMATE12/RtreamRetain/issues/26)
-- [S4-05 — Historical import and multiple-month verification](https://github.com/KAMATE12/RtreamRetain/issues/27)
-- [S4-06 — Reading, integrated verification and sprint delivery](https://github.com/KAMATE12/RtreamRetain/issues/28)
-
-These issues describe planned work.
-Their creation does not establish implementation or completion.
+- [Suggestion rules](retention-suggestion-rules.md)
+- [Retention actions](retention-actions.md)
+- [Historical-month verification](historical-month-verification.md)
+- [Integrated verification](final-verification.md)
+- [Fresh setup and CI verification](fresh-setup-verification.md)

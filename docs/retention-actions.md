@@ -1,3 +1,25 @@
+> **Current status — December 4, 2026**
+>
+> Action creation, listing and status updates are implemented.
+> Issues #24 and #25 and parent epic #12 were subsequently closed
+> following the Sprint 4 acceptance review.
+>
+> This document preserves the historical E4-02 and E4-03 implementation
+> and verification records. Statements below about pending issue closure,
+> future status updates or an open epic describe those earlier stages;
+> they do not represent the current delivery status.
+>
+> Earlier test counts, CI results and restart limitations remain valid
+> descriptions of the checks recorded at those stages.
+>
+> For the current model, see [Data design](data-design.md).
+> For subsequent integrated checks and fresh-installation evidence, see
+> [Final verification](final-verification.md) and
+> [Fresh setup verification](fresh-setup-verification.md).
+> PostgreSQL integration tests have been enabled in CI since commit
+> `1904d25`; this does not change the coverage of earlier CI runs.
+
+
 # Reviewed retention actions — Creation and listing
 
 Project: StreamRetain

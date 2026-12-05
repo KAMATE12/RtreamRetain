@@ -1,539 +1,536 @@
 # StreamRetain
 
-Monthly customer cancellation analysis for a fictional streaming platform
-inspired by IVI.
+Inspect monthly cancellation patterns in synthetic streaming data and
+organise proposed retention actions.
 
 **Student:** Emmanuel Kamate
-
 **Group:** M80-103CB-26
-
 **Course:** Agile Development Methodologies
 
-## Project purpose
+StreamRetain is an educational project inspired by IVI.
+It is not an official IVI product. All customer observations are synthetic.
 
-Help retention managers inspect cancellation patterns and compare
-subscription plans using monthly customer observations.
+## Delivery status
 
-The broader product backlog also includes organising proposed retention
-actions. Retention-action management is not implemented yet.
+Sprint 4 delivered transparent suggestions, saved retention actions,
+status updates, interface improvements and historical-month verification.
 
-All customer data is synthetic.
-This is an educational project, not an official IVI product.
+Sprint 5 focuses on integrated verification, reproducible local setup,
+delivery documentation, reading, the final demonstration and reflection.
 
-## Latest delivery — Sprint 3
+The delivered functionality is described below. The entire originally
+planned MVP is not claimed complete: activity-based filtering and
+comparisons remain an unfinished E3 requirement.
 
-**Sprint:** November 2–15, 2026.
-
-**Goal:** Deliver a monthly customer dashboard with observation-month
-and subscription-plan filters and a subscription-plan comparison table.
-
-The demonstration, review, retrospective and reading takeaways were
-submitted to the course chat on November 14, 2026.
-
-Implementation issues #18–#21 and the Sprint 3 delivery issue #22
-are closed and marked Done on the project board.
-
-Epic #11 remains open because activity-based filtering is deferred.
-
-- [Project board and sprint planning](https://github.com/users/KAMATE12/projects/3)
-- [Sprint 3 plan](docs/sprint-3-plan.md)
+- [Project board](https://github.com/users/KAMATE12/projects/3)
 - [Product backlog](docs/product-backlog.md)
-- [Sprint 3 review and retrospective](docs/sprint-3-report.md)
-- [Sprint 3 reading notes](docs/sprint-3-reading-notes.md)
-
-## Demonstration
-
-[Download the English Sprint 3 demonstration](https://github.com/KAMATE12/RtreamRetain/releases/tag/sprint-3-demo)
-
-On the release page, open **Assets** and download
-`StreamRetain_Sprint3.zip`, then extract the archive to play the video.
-
-- Duration: 12 minutes 15 seconds.
-- The instructor approved this duration for Sprint 3.
-- Archive size: approximately 639 MB.
-- The project author downloaded the published archive, extracted it
-  and successfully played the video.
-
-The release provides a recorded demonstration.
-It is not a publicly deployed application.
+- [Sprint 5 plan](docs/sprint-5-plan.md)
+- [Setup and troubleshooting](docs/setup.md)
+- [Integrated verification](docs/final-verification.md)
+- [Fresh installation and CI evidence](docs/fresh-setup-verification.md)
 
 ## Implemented functionality
 
-### Synthetic data and CSV import
+### Synthetic data and CLI import
 
 - Reproducible generation of synthetic customer-month observations.
 - CSV structure, field-value and duplicate validation.
 - Whole-file rejection when validation errors are detected.
-- PostgreSQL customer and customer-month tables.
+- PostgreSQL customer, customer-month and retention-action tables.
 - Transactional CSV import.
 - Identical existing observations left unchanged.
 - Conflicting observations rejected without a partial import.
-- Database persistence verified after restarting PostgreSQL.
+- Imported observations preserved after PostgreSQL restart.
 
-### Monthly customer dashboard
+CSV import is performed through the command line.
+There is no Angular CSV-upload interface.
 
-The Angular interface displays:
+### Monthly dashboard and comparisons
+
+The dashboard displays:
 
 - Beginning-of-month cohort size.
 - Customers who requested cancellation during the selected month.
 - Monthly cancellation-request rate.
 - Average viewing hours per cohort customer.
 
-Users can select:
+Users select an available observation month and either all plans,
+Basic, Standard or Premium.
 
-- An available observation month.
-- All subscription plans, Basic, Standard or Premium.
-
-The latest available month is selected initially.
-This is a display default, not proof that the observation period is complete.
-
-### Subscription-plan comparisons
-
-The comparison table displays each represented plan in the selected scope:
-
-- Subscription plan at the beginning of the month.
-- Beginning-of-month cohort size.
-- Cancellation-request count.
-- Cancellation-request rate.
-
-The display order is Basic, Standard, then Premium.
-Plans absent from the selected scope are not invented.
+The subscription-plan comparison table shows cohort sizes,
+cancellation-request counts and rates for the selected scope.
 
 Summary indicators and comparisons use the same month and plan filters.
-Selecting one plan restricts both sections to that plan.
+The latest available month is the initial display selection, not proof
+that the observation period is complete.
 
-### Interface states
+Both August and September 2026 were verified in the browser.
 
-- Loading messages.
-- Empty-data messages.
-- Generic API-error messages.
-- Retry using the current selection.
-- Removal of previous results during loading and after errors.
-- Cancellation of obsolete requests when selections change.
-- Coordinated display after both summary and comparison requests succeed.
+### Transparent suggestions and saved actions
 
-The connection-checking panel also remains available.
+Suggestions expose their rule, version, rationale and limitations.
 
-## Definitions and interpretation
+The manager reviews a suggestion and explicitly decides whether to
+save an action. Saving does not execute a customer intervention.
+
+Saved actions retain their original observation month, plan and rule
+context independently of the current dashboard filters.
+
+Allowed status transitions:
+
+| Current status | Allowed next statuses |
+| --- | --- |
+| Proposed | In Progress, Dismissed |
+| In Progress | Completed, Dismissed |
+| Completed | None |
+| Dismissed | None |
+
+Saved actions and status updates persist after page refresh and the
+recorded application/database restart checks.
+
+Completed records finished follow-up work. It does not prove that
+customer retention improved.
+
+See [suggestion rules](docs/retention-suggestion-rules.md) and
+[retention actions](docs/retention-actions.md).
+
+### Interface feedback
+
+The interface includes loading, empty-data and error messages,
+retry controls, form validation and status-update feedback.
+
+Technical connection checks are available in a secondary panel.
+Recorded interface checks include narrow-screen and zoom scenarios.
+
+See [Sprint 4 UI verification](docs/sprint-4-ui-verification.md).
+
+## Data definitions and interpretation
 
 Each observation represents one customer in one month.
-The same customer may appear in different months without being a duplicate.
+The same customer may appear in multiple months.
 
 The cohort is assumed to contain customers active at the beginning
 of the observation month, including customers who requested cancellation
 during that month.
 
+The subscription plan represents the beginning-of-month plan.
+
 The cancellation-request rate is:
 
 ```text
-cancellation requests / beginning-of-month cohort size × 100
+customers who requested cancellation during the month
+----------------------------------------------------- × 100
+          beginning-of-month cohort size
 ```
 
-Counts and rates answer different questions.
-Comparisons therefore show denominators alongside cancellation counts
-and rates.
+The overall rate uses combined counts, not an unweighted average
+of subscription-plan rates.
 
-The overall rate is calculated from combined counts, not from an
-unweighted average of plan rates.
+Average viewing hours use all customers in the selected cohort.
 
 ### Zero versus unavailable data
 
-- Customers observed, no cancellation requests: a measured rate of 0%.
-- No customers matching the selection: an unavailable rate, represented
-  as `null` by the API and displayed as **No data**.
+- A nonempty cohort with no cancellation requests has a rate of 0%.
+- An empty cohort has an unavailable rate, represented as null by
+  the API and displayed as No data.
 
 Rates and averages are displayed with up to two decimal places.
+Group sizes should be considered alongside rates.
 
 ### Interpretation limits
 
-All observations are synthetic and reflect generation assumptions.
+Synthetic observations reflect generation assumptions.
 
 A higher observed cancellation-request rate is a reason for investigation.
-It does not establish that a subscription plan caused cancellations.
+It does not establish causation or statistical significance.
 
-No statistical significance testing, actual IVI behavior or proven
-retention effectiveness is claimed.
+Suggestions are proposals, not proven solutions.
+No actual IVI customer behaviour or real retention effectiveness is claimed.
 
-## Stack and structure
+See [data design](docs/data-design.md) and
+[synthetic data generation](docs/synthetic-data-generation.md).
 
-- `frontend/`: Angular 21 and TypeScript; dashboard, filters,
-  comparison table and interface tests.
-- `backend/`: Python 3.12 and FastAPI; read-only APIs, synthetic data
-  generation, CSV validation and transactional import.
-- `compose.yaml`: local PostgreSQL 17 service.
-- `docs/`: setup, data definitions, verification evidence,
-  sprint plans, reading notes and reports.
-- `data/`: example synthetic dataset.
-- `.github/workflows/checks.yml`: backend tests, frontend tests
-  and frontend production compilation.
+## Stack and repository structure
+
+| Location | Purpose |
+| --- | --- |
+| frontend/ | Angular 21, TypeScript, dashboard and action interface |
+| backend/ | Python 3.12, FastAPI, data processing and tests |
+| data/ | Synthetic example CSV files |
+| compose.yaml | Local PostgreSQL 17 service |
+| docs/ | Setup, definitions, verification and sprint records |
+| .github/workflows/checks.yml | Backend/PostgreSQL tests, frontend tests and build |
 
 SQLAlchemy and psycopg provide PostgreSQL access.
 
-The comparison interface uses a table.
-Charts are not required by the delivered Sprint 3 scope.
-
 ## Run locally
 
-Use Node.js 24, Python 3.12, Git, and Docker Desktop with Compose.
+Prerequisites:
 
-The following commands are for Windows PowerShell.
-Start each terminal at the repository root.
+- Git.
+- Python 3.12.
+- Node.js 24 and npm.
+- Docker Desktop running with Linux containers.
 
-See [SETUP](docs/setup.md) for explanations and troubleshooting.
+The commands below are for Windows PowerShell.
+Run each block separately and stop if a command fails.
 
-### 1. Configure the environment
+For full explanations and troubleshooting, follow
+[the setup guide](docs/setup.md).
+
+### 1. Get the project and configure credentials
+
+For a first installation:
+
+```powershell
+git clone https://github.com/KAMATE12/RtreamRetain.git
+Set-Location RtreamRetain
+```
+
+For an existing checkout, open PowerShell at its root instead.
+
+Create the local configuration only if it does not exist:
 
 ```powershell
 if (-not (Test-Path .env)) {
     Copy-Item .env.example .env
 }
+notepad .env
 ```
 
-Edit `.env` and replace the example password in both
-`POSTGRES_PASSWORD` and `DATABASE_URL` with the same local password.
+For a new database, replace the example password in POSTGRES_PASSWORD
+and DATABASE_URL with the same local alphanumeric password.
 
-For this exercise, use letters and numbers to avoid URL-encoding issues.
-Do not commit local credentials.
+Keep the database name and user consistent across the variables.
+Do not commit credentials.
 
-The database is published at `127.0.0.1:5433` on Windows.
-PostgreSQL inside the container uses port `5432`.
+The standard database address is 127.0.0.1:5433.
+PostgreSQL inside the container uses port 5432.
 
-Keep the host port in `DATABASE_URL` consistent with `compose.yaml`.
-Restart FastAPI after changing `.env`.
+Changing credentials in .env does not reconfigure a previously
+initialized database volume.
 
-### 2. Start PostgreSQL and the backend
+### 2. Install dependencies
 
-Start Docker Desktop, then run:
-
-```powershell
-docker compose up -d db
-docker compose ps
-```
-
-Wait until PostgreSQL is healthy.
-
-Create the Python environment if it does not already exist,
-install dependencies, and start FastAPI:
+From the repository root:
 
 ```powershell
 if (-not (Test-Path .venv)) {
     py -3.12 -m venv .venv
 }
-
 .\.venv\Scripts\python.exe -m pip install -r backend/requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+npm.cmd --prefix frontend ci
+```
 
+### 3. Start PostgreSQL and initialize tables
+
+```powershell
+docker compose up -d --wait --wait-timeout 90 db
+docker compose ps
+```
+
+Continue when PostgreSQL is healthy.
+
+```powershell
 Set-Location backend
-..\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+..\.venv\Scripts\python.exe -m app.init_db
+```
+
+The initializer creates missing tables. It does not provide schema
+migrations or delete existing observations.
+
+### 4. Validate and import the example data
+
+While still in backend, validate both files:
+
+```powershell
+..\.venv\Scripts\python.exe -m app.csv_validation ../data/synthetic_customer_month_2026-09.csv
+..\.venv\Scripts\python.exe -m app.csv_validation ../data/historical_customer_month_2026-08.csv
+```
+
+Continue only if validation succeeds:
+
+```powershell
+..\.venv\Scripts\python.exe -m app.csv_import ../data/synthetic_customer_month_2026-09.csv
+..\.venv\Scripts\python.exe -m app.csv_import ../data/historical_customer_month_2026-08.csv
+```
+
+On an empty database, the imports insert 100 September observations
+and 10 August observations.
+
+Validation itself does not write to PostgreSQL.
+An identical reimport leaves existing observations unchanged.
+
+### 5. Start FastAPI
+
+While still in backend:
+
+```powershell
+..\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Leave this terminal running.
 
-### 3. Start the frontend
+### 6. Start Angular
 
-Open a second terminal at the repository root:
+Open another terminal at the repository root:
 
 ```powershell
 Set-Location frontend
-npm.cmd ci
 npm.cmd start
 ```
 
 Leave this terminal running.
 
-Open:
-
-- Application: http://localhost:4200
+- Application: http://127.0.0.1:4200
 - API documentation: http://127.0.0.1:8000/docs
 
-Use **Check connections** to inspect backend and database connectivity.
+The frontend proxy forwards API requests to FastAPI on port 8000.
 
-The dashboard requires imported observations to show measured results.
-An empty database does not contain the example CSV automatically.
+The application runs locally. No public application hosting is provided
+by these instructions.
 
-Follow the [PostgreSQL import guide](docs/postgresql-import.md)
-to import the synthetic example dataset.
+## Example results
 
-## Read-only API
+| Month | Plan | Cohort | Cancellation requests | Rate | Average hours |
+| --- | --- | --- | --- | --- | --- |
+| 2026-09 | All plans | 100 | 19 | 19% | 57.14 |
+| 2026-08 | All plans | 10 | 2 | 20% | 18 |
+| 2026-08 | Standard | 4 | 0 | 0% | 20 |
+| 2026-08 | Premium | 2 | 1 | 50% | 30 |
+
+Example files:
+
+- [September synthetic observations](data/synthetic_customer_month_2026-09.csv)
+- [August synthetic observations](data/historical_customer_month_2026-08.csv)
+
+See [historical-month verification](docs/historical-month-verification.md).
+
+## API overview
 
 | Endpoint | Purpose |
-|---|---|
-| `GET /api/health` | Backend health |
-| `GET /api/readiness` | PostgreSQL readiness |
-| `GET /api/observation-months` | Available observation months |
-| `GET /api/indicators` | Summary indicators for the selected scope |
-| `GET /api/plan-comparisons` | Subscription-plan comparisons for the selected scope |
+| --- | --- |
+| GET /api/health | API health |
+| GET /api/readiness | Database readiness |
+| GET /api/observation-months | Available months |
+| GET /api/indicators | Monthly summary indicators |
+| GET /api/plan-comparisons | Subscription-plan comparison |
+| GET /api/retention-suggestions | Rule-based suggestions |
+| GET /api/retention-actions | Saved actions |
+| POST /api/retention-actions | Save an action |
+| PATCH /api/retention-actions/{action_id}/status | Update action status |
 
-The indicator and comparison endpoints accept:
+Dashboard endpoints use an observation_month such as 2026-09-01.
+The optional plan parameter accepts Basic, Standard or Premium.
+Omitting plan selects all represented plans.
 
-| Parameter | Required | Meaning |
-|---|---|---|
-| `observation_month` | Yes | ISO date representing the first day of the month, such as `2026-09-01` |
-| `plan` | No | `Basic`, `Standard` or `Premium`, with exact capitalization |
+Saved-action listing is independent of dashboard filters.
 
-Omit `plan` to include all represented plans.
+See the running API documentation for request and response schemas.
 
-Examples:
+## Test and build
 
-```text
-/api/indicators?observation_month=2026-09-01
-/api/indicators?observation_month=2026-09-01&plan=Premium
-/api/plan-comparisons?observation_month=2026-09-01
-/api/plan-comparisons?observation_month=2026-09-01&plan=Premium
-```
+Open a separate PowerShell terminal at the repository root.
 
-See the [dashboard documentation](docs/monthly-indicators-dashboard.md)
-for response fields, validation rules and interface behavior.
+### Backend with PostgreSQL integration
 
-## Verify
-
-Recorded results below describe the verified Sprint 3 implementation.
-They are dated evidence, not a guarantee about future changes.
-
-### Backend tests without PostgreSQL integration
-
-From the repository root:
+Start PostgreSQL and initialize the application tables first.
+Use the intended development or verification database.
 
 ```powershell
 Set-Location backend
-Remove-Item Env:\STREAMRETAIN_DB_TESTS -ErrorAction SilentlyContinue
-..\.venv\Scripts\python.exe -m pytest -v
-```
-
-Unit tests and API tests with controlled dependencies do not require
-a real PostgreSQL database.
-
-Recorded result on November 12, 2026:
-
-- 170 passed.
-- 32 PostgreSQL tests skipped.
-- One deprecation warning.
-- Duration: 2.53 seconds.
-
-Skipped tests do not verify database behavior.
-
-### Complete backend suite with PostgreSQL
-
-Start Docker Desktop and run from the repository root:
-
-```powershell
-docker compose up -d db
-docker compose ps
-```
-
-Wait until PostgreSQL is healthy.
-The local `.env` must contain the correct database configuration.
-
-From the repository root:
-
-```powershell
-Set-Location backend
-$env:STREAMRETAIN_DB_TESTS = "1"
+$previousDbTests = $env:STREAMRETAIN_DB_TESTS
 
 try {
-    ..\.venv\Scripts\python.exe -m pytest -v
+    $env:STREAMRETAIN_DB_TESTS = "1"
+    ..\.venv\Scripts\python.exe -m pytest -ra
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "Backend tests failed."
+    }
 }
 finally {
-    Remove-Item Env:\STREAMRETAIN_DB_TESTS -ErrorAction SilentlyContinue
+    if ($null -eq $previousDbTests) {
+        Remove-Item Env:\STREAMRETAIN_DB_TESTS -ErrorAction SilentlyContinue
+    }
+    else {
+        $env:STREAMRETAIN_DB_TESTS = $previousDbTests
+    }
+    Set-Location ..
 }
 ```
 
-Integration tests use isolated PostgreSQL schemas.
-Their cleanup does not delete the project's working tables.
+Without STREAMRETAIN_DB_TESTS=1, database-gated tests are skipped.
+Skipped tests do not establish database integration success.
 
-Recorded complete local result on November 12, 2026:
-
-- 202 passed.
-- No skipped tests.
-- One deprecation warning.
-- Duration: 5.03 seconds.
-
-The warning concerns deprecated httpx usage in Starlette TestClient.
-It remains a maintenance item.
-
-### Frontend tests
+### Frontend tests and production build
 
 From the repository root:
 
 ```powershell
 npm.cmd --prefix frontend test -- --watch=false
-```
-
-Recorded result on November 12, 2026:
-
-- 2 test files passed.
-- 8 service tests passed.
-- 15 component tests passed.
-- Total: 23 tests passed.
-
-These tests cover requests and component behavior using controlled
-HTTP responses. They are not end-to-end browser tests against the
-running backend and PostgreSQL.
-
-### Frontend production build
-
-From the repository root:
-
-```powershell
 npm.cmd --prefix frontend run build
 ```
 
-Latest recorded local result on November 12, 2026:
+Build output is under frontend/dist/frontend.
 
-- Build succeeded in 4.276 seconds.
-- Initial bundle total: 240.23 kB.
-- Estimated transfer size: 65.77 kB.
+Frontend component/service tests use controlled conditions.
+They are not automated browser end-to-end tests against the live stack.
 
-Compilation does not independently verify browser behavior.
+### Recorded verification
 
-### Continuous integration
+| Evidence | Revision | Result |
+| --- | --- | --- |
+| Fresh Windows setup, backend with PostgreSQL | f87448f | 394 passed, 1 warning; no skipped tests |
+| Fresh setup, frontend | f87448f | 79 passed across 4 files; production build passed |
+| PostgreSQL-enabled CI run #66 | 1904d25 | 394 backend tests passed; 79 frontend tests passed; build passed |
+| Documentation CI run #67 | 5a864ba | Backend and frontend jobs passed |
 
-[Successful Sprint 3 implementation CI run](https://github.com/KAMATE12/RtreamRetain/actions/runs/43151108867)
+- [CI run #66](https://github.com/KAMATE12/RtreamRetain/actions/runs/47217663827)
+- [CI run #67](https://github.com/KAMATE12/RtreamRetain/actions/runs/47251216282)
+- [Fresh setup evidence](docs/fresh-setup-verification.md)
+- [Integrated workflow and failure verification](docs/final-verification.md)
 
-For implementation commit
-[766ef96](https://github.com/KAMATE12/RtreamRetain/commit/766ef96):
+These are results for the specified revisions, not guarantees about
+future changes.
 
-- Backend job succeeded.
-- Frontend job succeeded.
-- All 23 frontend tests passed.
-- Frontend production compilation succeeded.
-- PostgreSQL tests were skipped in the CI configuration.
+Since commit 1904d25, GitHub Actions provisions PostgreSQL 17, initializes
+tables and enables database integration tests. Earlier CI runs did not
+have that coverage.
 
-PostgreSQL integration evidence comes from the separate local run
-with `STREAMRETAIN_DB_TESTS=1`.
+Manual browser, service-recovery and restart checks remain separate
+from automated CI evidence.
 
-A successful workflow proves only the checks enabled in that workflow.
-It does not establish that documented dependency or deprecation
-warnings have been resolved.
+The Starlette TestClient/httpx deprecation warning remains a maintenance
+item. Passing tests do not mean the warning has been resolved.
 
-## Known results
+## Stop and restart
 
-For the working synthetic September 2026 dataset:
+Stop Angular and FastAPI with Ctrl+C in their terminals.
 
-| Plan | Cohort size | Cancellation requests | Displayed rate |
-|---|---:|---:|---:|
-| Basic | 38 | 7 | 18.42% |
-| Standard | 19 | 3 | 15.79% |
-| Premium | 43 | 9 | 20.93% |
-| All plans | 100 | 19 | 19% |
-
-The All plans summary displays 57.14 average viewing hours.
-
-Group counts reconcile with the summary:
-
-- 38 + 19 + 43 = 100 customers.
-- 7 + 3 + 9 = 19 cancellation requests.
-
-A separate controlled test fixture verifies unequal group sizes:
-
-- Basic: 80 customers, 8 requests, 10%.
-- Premium: 20 customers, 4 requests, 20%.
-- Combined: 100 customers, 12 requests, 12%, not 15%.
-
-The controlled fixture is separate from the working dataset.
-
-## Data design and import evidence
-
-See the [data model and cancellation definition](docs/data-design.md).
-
-The `customer` and `customer_month` tables are implemented.
-The example dataset was imported into local PostgreSQL:
-100 customers and 100 monthly observations.
-
-The command-line importer validates the complete file before
-database access and uses one transaction per import.
-
-Recorded repeated-import behavior:
-
-- Initial import: 100 inserted observations.
-- Identical reimport: 0 inserted and 100 unchanged observations.
-- PostgreSQL restart: 100 customers and 100 observations preserved.
-
-This verifies the recorded scenarios.
-It is not a performance benchmark or proof of every concurrent-import case.
-
-Documentation:
-
-- [Synthetic data generation rules and usage](docs/synthetic-data-generation.md)
-- [Example CSV: 100 customer-month observations](data/synthetic_customer_month_2026-09.csv)
-- [CSV validation rules, usage and tests](docs/csv-validation.md)
-- [PostgreSQL import guide and verification](docs/postgresql-import.md)
-- [Initial PostgreSQL verification report](docs/S1-06-postgresql-data-model.md)
-- [Verification history](docs/verification.md)
-
-To validate the example, run from the repository root:
+From the repository root, stop PostgreSQL while preserving its volume:
 
 ```powershell
-Set-Location backend
-..\.venv\Scripts\python.exe -m app.csv_validation ../data/synthetic_customer_month_2026-09.csv
+docker compose stop db
 ```
 
-Validation does not write records to PostgreSQL.
+Restart it with:
 
-## Current limitations and future work
+```powershell
+docker compose up -d --wait --wait-timeout 90 db
+```
 
-- The working browser demonstration uses September 2026 only.
-  Multiple months and empty scopes were verified with controlled tests.
-- Summary and comparison requests use the same filters, but separate
-  reads do not guarantee a shared database snapshot during a concurrent import.
-- No automated end-to-end browser suite is recorded.
-- The new comparison table has no recorded narrow-screen verification.
-- No user research, statistical significance testing or product
-  validation is claimed.
-- Activity-based filtering remains deferred under epic #11.
-- Retention-action management is not implemented.
-- Prediction and proven retention recommendations are not implemented.
-- Public application deployment remains future work.
-- Dependency and deprecation maintenance remains documented follow-up work.
+Then restart FastAPI and Angular using the commands above.
 
-The interface is a functional prototype.
-Proposed visual improvements include better use of screen width,
-clearer indicator hierarchy, more readable comparisons and moving
-technical connection checks to a secondary area.
+Normal restart does not require reimporting observations or recreating
+saved actions.
 
-These improvements must be prioritised during future sprint planning;
-they are not presented as already delivered.
+Do not use docker compose down -v when preserving data:
+the -v option removes the database volume.
 
-## Sprint reports and learning
+## Known limitations and unfinished work
 
-### Sprint 1 — Foundation
+- Activity-based filtering and comparisons remain an incomplete
+  requirement of E3, epic #11.
+- Angular CSV upload is an unimplemented enhancement; import uses the CLI.
+- The complete originally planned MVP is not claimed finished.
+- No automated browser end-to-end suite is recorded.
+- Separate dashboard reads do not guarantee a shared database snapshot
+  during concurrent imports.
+- Fresh installation was manually verified on one existing Windows
+  development machine, not every platform or a clean operating system.
+- PostgreSQL uses a version tag rather than a pinned image digest.
+- Python requirements do not provide a complete transitive dependency lock.
+- Table initialization does not provide schema migrations.
+- Dependency and deprecation maintenance remains follow-up work.
+- No user research or real-world product effectiveness is claimed.
+- Prediction, statistical significance testing and proven retention
+  recommendations are not implemented.
+- Public application deployment is not delivered.
 
-- [Review and retrospective](docs/sprint-1-report.md)
-- [Demonstration](https://github.com/KAMATE12/RtreamRetain/releases/tag/sprint-1-demo)
+The final demonstration, Agile reflection and final delivery revision
+remain part of the ongoing Sprint 5 delivery work.
 
-The submission was posted on October 18, 2026.
-The instructor accepted the 13-minute demonstration.
+## Demonstrations
 
-### Sprint 2 — Synthetic data and validated import
+### Sprint 4 demonstration
 
-- [Sprint plan](docs/sprint-2-plan.md)
-- [Review and retrospective](docs/sprint-2-report.md)
-- [Reading notes](docs/sprint-2-reading-notes.md)
-- [Import verification](docs/postgresql-import.md)
+[Download the English Sprint 4 demonstration](https://github.com/KAMATE12/RtreamRetain/releases/tag/sprint-4-demo)
 
-The review, retrospective, reading takeaways and demonstrations
-were submitted in the course chat on October 31, 2026.
+Duration: 18 minutes 41 seconds.
+The instructor permitted exceeding five minutes for this demonstration.
 
-The additional Sprint 2 GitHub Release upload remains a separate follow-up.
+The author verified download, extraction, playback and audio.
+See [the Sprint 4 report](docs/sprint-4-report.md) for submission evidence.
 
-### Sprint 3 — Monthly dashboard and comparisons
+### Earlier demonstrations
 
-- [Sprint plan](docs/sprint-3-plan.md)
-- [Review and retrospective](docs/sprint-3-report.md)
-- [Reading notes](docs/sprint-3-reading-notes.md)
-- [Dashboard implementation and verification](docs/monthly-indicators-dashboard.md)
-- [English demonstration](https://github.com/KAMATE12/RtreamRetain/releases/tag/sprint-3-demo)
+- [Sprint 1 demonstration](https://github.com/KAMATE12/RtreamRetain/releases/tag/sprint-1-demo)
+- [Sprint 3 demonstration](https://github.com/KAMATE12/RtreamRetain/releases/tag/sprint-3-demo)
 
-The demonstration and documents were submitted on November 14, 2026.
+The Sprint 2 GitHub Release distribution follow-up remains separate.
 
-The reading notes identify the actual sources and sections studied,
-record the corrected reading chronology, and distinguish source
-reading from guided project discussion.
+### Final semester demonstration
 
-Publication evidence:
+The final demonstration link will be added when E5-04 publishes it.
+Earlier sprint recordings are not presented as the final Sprint 5 demo.
 
-- [Implementation: 766ef96](https://github.com/KAMATE12/RtreamRetain/commit/766ef96)
-- [Reading corrections and demo evidence: c14e6df](https://github.com/KAMATE12/RtreamRetain/commit/c14e6df)
-- [Course-chat submission record: 399f2c7](https://github.com/KAMATE12/RtreamRetain/commit/399f2c7)
-- [Issue closure and board review: 27a3d5d](https://github.com/KAMATE12/RtreamRetain/commit/27a3d5d)
+A downloadable video is a recorded demonstration, not a public
+application deployment.
 
-The final semester demonstration remains planned for Sprint 5.
+## Documentation and sprint history
+
+Historical reports describe the work and evidence available at their
+respective dates. Their earlier test counts are not current totals.
+
+### Data and behaviour
+
+- [Data design and definitions](docs/data-design.md)
+- [Synthetic generation](docs/synthetic-data-generation.md)
+- [CSV validation](docs/csv-validation.md)
+- [PostgreSQL import history](docs/postgresql-import.md)
+- [Current setup and import instructions](docs/setup.md)
+- [Dashboard documentation](docs/monthly-indicators-dashboard.md)
+- [Suggestion rules](docs/retention-suggestion-rules.md)
+- [Retention actions](docs/retention-actions.md)
+
+### Sprint records
+
+- [Sprint 1 review](docs/sprint-1-report.md)
+- [Sprint 2 plan](docs/sprint-2-plan.md)
+- [Sprint 2 review](docs/sprint-2-report.md)
+- [Sprint 2 reading](docs/sprint-2-reading-notes.md)
+- [Sprint 3 plan](docs/sprint-3-plan.md)
+- [Sprint 3 review](docs/sprint-3-report.md)
+- [Sprint 3 reading](docs/sprint-3-reading-notes.md)
+- [Sprint 4 plan](docs/sprint-4-plan.md)
+- [Sprint 4 review](docs/sprint-4-report.md)
+- [Sprint 4 reading](docs/sprint-4-reading-notes.md)
+- [Sprint 5 plan](docs/sprint-5-plan.md)
+
+## Application screenshots
+
+These screenshots illustrate the local application using synthetic data.
+They complement the recorded verification results.
+
+### September 2026 — All plans
+
+The dashboard displays 100 cohort customers, 19 cancellation requests,
+a 19% cancellation-request rate and 57.14 average viewing hours.
+
+![September 2026 dashboard, all plans](docs/screenshots/2026.09_AllPlan.PNG)
+
+### August 2026 — All plans
+
+The historical month displays 10 cohort customers, 2 cancellation
+requests, a 20% cancellation-request rate and 18 average viewing hours.
+
+![August 2026 dashboard, all plans](docs/screenshots/2026.08_AllPlan.PNG)
+
+### Saved action — In Progress
+
+The saved-action view displays the proposal, its original context
+and its workflow status. In Progress does not establish effectiveness.
+
+![Saved retention action with In Progress status](docs/screenshots/ActionProgress.PNG)
