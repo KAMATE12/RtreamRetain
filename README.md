@@ -449,8 +449,9 @@ the -v option removes the database volume.
   recommendations are not implemented.
 - Public application deployment is not delivered.
 
-The final demonstration, Agile reflection and final delivery revision
-remain part of the ongoing Sprint 5 delivery work.
+The Sprint 5 demonstration has been published and the one-page Agile
+reflection has been submitted. Final repository updates and verification
+of the selected delivery revision remain in progress.
 
 ## Demonstrations
 
@@ -473,11 +474,29 @@ The Sprint 2 GitHub Release distribution follow-up remains separate.
 
 ### Final semester demonstration
 
-The final demonstration link will be added when E5-04 publishes it.
-Earlier sprint recordings are not presented as the final Sprint 5 demo.
+[Download the English Sprint 5 demonstration](https://github.com/KAMATE12/RtreamRetain/releases/tag/sprint-5-demo)
+
+Actual duration: **9 minutes 13 seconds**.
+
+This recording exceeds the instructor's strict 3–5 minute requirement.
+The actual duration and an apology were included in the submission
+message. No Sprint 5 duration exception or acceptance of this deviation
+has been recorded.
+
+The author reported checking the published video and successful playback.
+See the Sprint 5 report for verification details and outstanding checks.
+
+The demonstration link and reflection PDF were submitted to the course
+chat on December 12, 2026, at 23:54, as reported by the author.
+
+- [Sprint 5 report](docs/sprint-5-report.md)
+- [Sprint 5 reading notes](docs/sprint-5-reading-notes.md)
+- [Agile reflection — Markdown](docs/final-agile-reflection.md)
+- [Agile reflection — one-page PDF](docs/final-agile-reflection.pdf)
 
 A downloadable video is a recorded demonstration, not a public
 application deployment.
+
 
 ## Documentation and sprint history
 
