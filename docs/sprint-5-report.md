@@ -23,11 +23,10 @@ is not available.
 | Task | Result | Remaining work |
 | --- | --- | --- |
 | E5-01, #29 | Integrated workflow verification and evidence published; issue closed. | No additional work identified for this task. |
-| E5-02, #30 | Separate fresh installation verified; PostgreSQL integration enabled in CI; setup instructions updated. | Confirm successful configured checks for the final selected delivery commit. |
+| E5-02, #30 | Fresh installation verified; setup documentation published; delivery revision 8e21174 passed CI run #70; issue closed and board status Done. | None for this task. |
 | E5-03, #31 | README, data definitions, backlog and action documentation reviewed; representative screenshots published; issue closed. | Add the final demonstration link as part of E5-04. |
-| E5-04, #32 | Selected reading completed; notes and one-page reflection prepared; demonstration published and submission message sent. | Publish remaining documentation, update README links, and reconcile final task and board statuses. The video duration requirement was not met. |
+| E5-04, #32 | Reading notes, report and reflection published in 8e21174; demonstration and reflection submitted; post-upload access, playback and audio confirmed. | Finish documentation review and status reconciliation. The video duration requirement was not met; no instructor exception has been recorded. |
 
-This report does not declare all Sprint 5 acceptance criteria complete.
 
 ## Delivered functionality
 
@@ -42,8 +41,8 @@ StreamRetain provides:
 - Controlled action-status transitions.
 - Empty states and service-error feedback.
 
-The interface badge was updated locally from Sprint 4 to Sprint 5.
-This change remains pending publication at the time of this report.
+The interface badge was updated from Sprint 4 to Sprint 5
+and published in commit 8e21174.
 
 ## Integrated workflow verification
 
@@ -126,9 +125,16 @@ Evidence:
 A Starlette TestClient deprecation warning was recorded.
 It did not fail these runs, but remains a dependency-maintenance item.
 
-These are results for the identified revisions. They are not a claim
-that checks have already passed for a later final delivery commit.
-That final verification remains pending.
+Selected delivery revision: 8e21174.
+
+[CI run #70](https://github.com/KAMATE12/RtreamRetain/actions/runs/49057819600)
+passed for this revision. Both backend and frontend jobs succeeded.
+The frontend summary shows 79 passing tests across 4 files.
+The backend test count was not visible in the supplied summary screenshot.
+
+Issue #30 was subsequently closed and moved to Done, as confirmed
+by the student. Later documentation updates do not change which
+revision this CI evidence verifies.
 
 CI success does not establish public deployment or replace manual
 browser verification.
@@ -202,11 +208,10 @@ Reported video details:
 - Local MP4 size: approximately 805 MB.
 - Local ZIP size: approximately 262 MB.
 
-The student confirmed checking the published video and reported
-successful playback. The available record does not separately
-establish anonymous access and an explicit post-download audio check;
-these checks should be confirmed before marking the complete
-post-upload verification criterion satisfied.
+On December 13, 2026, the student confirmed access to the release
+without signing in and successful video playback with audio after
+download. The published reflection PDF was also checked to contain
+one readable A4 page.
 
 The release distributes a demonstration recording. It is not
 a publicly hosted application.
@@ -288,14 +293,15 @@ was still in progress.
 
 ## Finalization checklist
 
-- [ ] Publish this report, reading notes, reflection source and PDF.
-- [ ] Publish the Sprint 5 interface badge update.
-- [ ] Add the demonstration and final-document links to the README.
-- [ ] Check final local links and published document rendering.
-- [ ] Confirm anonymous release access and post-download audio.
-- [ ] Record the final selected delivery commit and successful CI run.
-- [ ] Reconcile issue, epic and board statuses with actual completion.
-- [ ] Keep the video-duration deviation and any instructor response visible.
+- [x] Publish the initial report, reading notes, reflection source and PDF in commit 8e21174.
+- [x] Publish the Sprint 5 interface badge update in commit 8e21174.
+- [x] Add the demonstration and final-document links to the README.
+- [ ] Complete the final documentation link and rendering review.
+- [x] Confirm anonymous release access and post-download playback with audio.
+- [x] Record delivery revision 8e21174 and successful CI run #70.
+- [ ] Publish the follow-up documentation reconciliation.
+- [x] Complete the final documentation link and rendering review.
+- [x] Document the video-duration deviation; no instructor acceptance has been recorded.
 
 ## AI assistance
 

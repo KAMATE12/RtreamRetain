@@ -449,9 +449,10 @@ the -v option removes the database volume.
   recommendations are not implemented.
 - Public application deployment is not delivered.
 
-The Sprint 5 demonstration has been published and the one-page Agile
-reflection has been submitted. Final repository updates and verification
-of the selected delivery revision remain in progress.
+The Sprint 5 demonstration and one-page Agile reflection have been
+submitted. Delivery revision 8e21174 passed the configured backend
+and frontend checks in [CI run #70](https://github.com/KAMATE12/RtreamRetain/actions/runs/49057819600).
+Final documentation and board reconciliation remain in progress.
 
 ## Demonstrations
 
@@ -483,8 +484,10 @@ The actual duration and an apology were included in the submission
 message. No Sprint 5 duration exception or acceptance of this deviation
 has been recorded.
 
-The author reported checking the published video and successful playback.
-See the Sprint 5 report for verification details and outstanding checks.
+On December 13, 2026, the author confirmed access to the release
+without signing in, and successful video playback with audio after
+download. The published reflection PDF was also checked to contain
+one readable page.
 
 The demonstration link and reflection PDF were submitted to the course
 chat on December 12, 2026, at 23:54, as reported by the author.
